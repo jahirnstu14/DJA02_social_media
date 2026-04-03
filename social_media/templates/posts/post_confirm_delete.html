@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Post - SocialApp{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="filter-card p-4 text-center">
+      <div class="mb-3">
+        <i class="bi bi-exclamation-triangle-fill text-danger" style="font-size:3rem;"></i>
+      </div>
+      <h4 class="fw-bold mb-2">Delete Post?</h4>
+      <p class="text-muted mb-4">This action cannot be undone. The post and any attached image will be permanently removed.</p>
+
+      <div class="post-card card text-start mb-4">
+        <div class="card-body">
+          <p class="mb-1">{{ post.content|truncatechars:200 }}</p>
+          {% if post.image %}
+          <img src="{{ post.image.url }}" alt="Post image" style="max-height:100px; border-radius:6px;" class="mt-2"/>
+          {% endif %}
+          <small class="text-muted d-block mt-2">
+            <i class="bi bi-clock me-1"></i>{{ post.created_at|date:"M d, Y · H:i" }}
+          </small>
+        </div>
+      </div>
+
+      <form method="post" class="d-flex gap-2 justify-content-center">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">
+          <i class="bi bi-trash me-1"></i>Yes, Delete
+        </button>
+        <a href="{% url 'home' %}" class="btn btn-outline-secondary">
+          <i class="bi bi-arrow-left me-1"></i>Cancel
+        </a>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

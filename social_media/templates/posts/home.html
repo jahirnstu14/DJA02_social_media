@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}Global Feed - SocialApp{% endblock %}
+
+{% block content %}
+<div class="row">
+  <!-- Main Feed -->
+  <div class="col-lg-8">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+      <h5 class="fw-bold mb-0"><i class="bi bi-globe2 me-2 text-primary"></i>Global Feed</h5>
+      <a href="{% url 'post_create' %}" class="btn btn-primary btn-sm">
+        <i class="bi bi-plus-lg me-1"></i>New Post
+      </a>
+    </div>
+
+    {% include 'posts/filter_panel.html' with form=form form_action='/' show_author=True %}
+
+    <div class="d-flex align-items-center justify-content-between mb-3">
+      <span class="result-badge text-muted">
+        <i class="bi bi-collection me-1"></i>
+        <strong>{{ total_count }}</strong> post{{ total_count|pluralize }} found
+      </span>
+    </div>
+
+    {% if posts %}
+      {% for post in posts %}
+        {% include 'posts/post_card.html' %}
+      {% endfor %}
+    {% else %}
+      <div class="text-center py-5">
+        <i class="bi bi-inbox display-4 text-muted"></i>
+        <p class="text-muted mt-3">No posts found. Try adjusting your filters or be the first to post!</p>
+        <a href="{% url 'post_create' %}" class="btn btn-primary mt-2">
+          <i class="bi bi-plus-lg me-1"></i>Create Post
+        </a>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Sidebar -->
+  <div class="col-lg-4 d-none d-lg-block">
+    <div class="sidebar-sticky">
+      <div class="filter-card p-3 mb-3">
+        <h6 class="fw-bold mb-3"><i class="bi bi-person-circle me-2 text-primary"></i>Your Account</h6>
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <div class="avatar" style="width:48px;height:48px;font-size:1.2rem;">
+            {{ request.user.username|slice:":1"|upper }}
+          </div>
+          <div>
+            <div class="fw-semibold">{{ request.user.username }}</div>
+            <small class="text-muted">{{ request.user.email }}</small>
+          </div>
+        </div>
+        <a href="{% url 'profile' %}" class="btn btn-outline-primary btn-sm w-100">
+          <i class="bi bi-person me-1"></i>View My Profile
+        </a>
+      </div>
+
+      <div class="filter-card p-3">
+        <h6 class="fw-bold mb-2"><i class="bi bi-info-circle me-2 text-primary"></i>Filter Tips</h6>
+        <ul class="list-unstyled text-muted small mb-0">
+          <li class="mb-1"><i class="bi bi-search me-1"></i>Search by keywords in post content</li>
+          <li class="mb-1"><i class="bi bi-sort-down me-1"></i>Sort by newest or oldest first</li>
+          <li class="mb-1"><i class="bi bi-images me-1"></i>Filter by text-only or image posts</li>
+          <li><i class="bi bi-person me-1"></i>Filter by a specific username</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

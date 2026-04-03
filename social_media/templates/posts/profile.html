@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ profile_user.username }}'s Profile - SocialApp{% endblock %}
+
+{% block content %}
+<div class="row">
+  <!-- Profile & Posts -->
+  <div class="col-lg-8">
+
+    <!-- Profile Header -->
+    <div class="filter-card p-4 mb-4 d-flex align-items-center gap-4">
+      <div class="avatar" style="width:70px;height:70px;font-size:2rem;">
+        {{ profile_user.username|slice:":1"|upper }}
+      </div>
+      <div class="flex-grow-1">
+        <h4 class="fw-bold mb-0">{{ profile_user.username }}</h4>
+        <small class="text-muted">{{ profile_user.email }}</small>
+        <div class="mt-2">
+          <span class="badge bg-light text-dark border me-2">
+            <i class="bi bi-calendar3 me-1"></i>Joined {{ profile_user.date_joined|date:"M Y" }}
+          </span>
+          <span class="badge bg-light text-dark border">
+            <i class="bi bi-collection me-1"></i>{{ profile_user.posts.count }} post{{ profile_user.posts.count|pluralize }}
+          </span>
+        </div>
+      </div>
+      {% if profile_user == request.user %}
+      <a href="{% url 'post_create' %}" class="btn btn-primary btn-sm">
+        <i class="bi bi-plus-lg me-1"></i>New Post
+      </a>
+      {% endif %}
+    </div>
+
+    <div class="d-flex align-items-center justify-content-between mb-3">
+      <h5 class="fw-bold mb-0">
+        <i class="bi bi-grid-3x3-gap me-2 text-primary"></i>
+        {% if profile_user == request.user %}My Posts{% else %}{{ profile_user.username }}'s Posts{% endif %}
+      </h5>
+    </div>
+
+    {% include 'posts/filter_panel.html' with form=form form_action=request.path show_author=False %}
+
+    <div class="mb-3">
+      <span class="result-badge text-muted">
+        <i class="bi bi-collection me-1"></i>
+        <strong>{{ total_count }}</strong> post{{ total_count|pluralize }} found
+      </span>
+    </div>
+
+    {% if posts %}
+      {% for post in posts %}
+        {% include 'posts/post_card.html' %}
+      {% endfor %}
+    {% else %}
+      <div class="text-center py-5">
+        <i class="bi bi-inbox display-4 text-muted"></i>
+        <p class="text-muted mt-3">
+          {% if profile_user == request.user %}
+            You haven't posted anything yet.
+          {% else %}
+            {{ profile_user.username }} hasn't posted anything yet.
+          {% endif %}
+        </p>
+        {% if profile_user == request.user %}
+        <a href="{% url 'post_create' %}" class="btn btn-primary mt-2">
+          <i class="bi bi-plus-lg me-1"></i>Create Your First Post
+        </a>
+        {% endif %}
+      </div>
+    {% endif %}
+
+  </div>
+
+  <!-- Sidebar -->
+  <div class="col-lg-4 d-none d-lg-block">
+    <div class="sidebar-sticky">
+      {% if profile_user != request.user %}
+      <div class="filter-card p-3 mb-3">
+        <h6 class="fw-bold mb-2"><i class="bi bi-person me-2 text-primary"></i>Viewing Profile</h6>
+        <p class="text-muted small mb-2">You are viewing <strong>{{ profile_user.username }}</strong>'s public posts.</p>
+        <a href="{% url 'home' %}?author={{ profile_user.username }}" class="btn btn-outline-primary btn-sm w-100">
+          <i class="bi bi-search me-1"></i>Search their posts in feed
+        </a>
+      </div>
+      {% endif %}
+      <div class="filter-card p-3">
+        <h6 class="fw-bold mb-2"><i class="bi bi-info-circle me-2 text-primary"></i>Profile Filters</h6>
+        <ul class="list-unstyled text-muted small mb-0">
+          <li class="mb-1"><i class="bi bi-search me-1"></i>Search within posts</li>
+          <li class="mb-1"><i class="bi bi-sort-down me-1"></i>Sort by date</li>
+          <li><i class="bi bi-images me-1"></i>Filter by media type</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

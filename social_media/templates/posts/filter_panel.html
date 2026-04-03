@@ -1,0 +1,75 @@
+{% comment %}
+  Reusable filter/search panel.
+  Pass `form_action` as the URL to POST/GET to.
+  Pass `show_author` as True/False to toggle the author field.
+{% endcomment %}
+
+<div class="filter-card p-3 mb-4">
+  <form method="get" action="{{ form_action }}" id="filterForm">
+    <div class="row g-2 align-items-end">
+
+      <!-- Search -->
+      <div class="col-12 col-md-4">
+        <label class="form-label fw-semibold mb-1" style="font-size:0.82rem;">
+          <i class="bi bi-search me-1 text-primary"></i>Search Keywords
+        </label>
+        {{ form.search }}
+      </div>
+
+      <!-- Sort -->
+      <div class="col-6 col-md-2">
+        <label class="form-label fw-semibold mb-1" style="font-size:0.82rem;">
+          <i class="bi bi-sort-down me-1 text-primary"></i>Sort By
+        </label>
+        {{ form.sort }}
+      </div>
+
+      <!-- Media Type -->
+      <div class="col-6 col-md-2">
+        <label class="form-label fw-semibold mb-1" style="font-size:0.82rem;">
+          <i class="bi bi-images me-1 text-primary"></i>Media
+        </label>
+        {{ form.media }}
+      </div>
+
+      {% if show_author %}
+      <!-- Author -->
+      <div class="col-12 col-md-2">
+        <label class="form-label fw-semibold mb-1" style="font-size:0.82rem;">
+          <i class="bi bi-person me-1 text-primary"></i>Author
+        </label>
+        {{ form.author }}
+      </div>
+      {% endif %}
+
+      <!-- Buttons -->
+      <div class="col-12 {% if show_author %}col-md-2{% else %}col-md-4{% endif %} d-flex gap-2">
+        <button type="submit" class="btn btn-primary btn-sm flex-fill">
+          <i class="bi bi-funnel me-1"></i>Apply
+        </button>
+        <a href="{{ form_action }}" class="btn btn-outline-secondary btn-sm">
+          <i class="bi bi-x-lg"></i>
+        </a>
+      </div>
+    </div>
+  </form>
+</div>
+
+{% comment %} Active filter badges {% endcomment %}
+{% if request.GET %}
+<div class="active-filters mb-3 d-flex flex-wrap gap-1 align-items-center">
+  <span class="text-muted me-1"><i class="bi bi-funnel-fill me-1"></i>Active filters:</span>
+  {% if request.GET.search %}
+  <span class="badge bg-primary">Search: "{{ request.GET.search }}"</span>
+  {% endif %}
+  {% if request.GET.sort and request.GET.sort != 'newest' %}
+  <span class="badge bg-secondary">Sort: {{ request.GET.sort }}</span>
+  {% endif %}
+  {% if request.GET.media and request.GET.media != 'all' %}
+  <span class="badge bg-info text-dark">Media: {{ request.GET.media }}</span>
+  {% endif %}
+  {% if request.GET.author %}
+  <span class="badge bg-warning text-dark">Author: {{ request.GET.author }}</span>
+  {% endif %}
+</div>
+{% endif %}
